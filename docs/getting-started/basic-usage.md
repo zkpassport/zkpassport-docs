@@ -131,65 +131,6 @@ const handle = VerifyWithZKPassport.render("#zkpassport", {
 
 Alongside `purpose` and `query`, the button takes what your service accepts under `service` (`scope`, `devMode`, `validity`, `uniqueIdentifierType`), per-user values to commit into the proof under `bind`, and the button's own appearance under `style` (`variant: "filled" | "outline"` and `label`). It always uses the domain of the page it runs on. See the [API Reference](../api#zkpassportui-the-verify-button) for the full list.
 
-## Showing a QR code instead
-
-To show the request as a QR code on your own page instead of opening the popup, use the QR code card. It takes the SDK's [`request()`](../api#request) options, and its `query` is a function that builds the query with the SDK's query builder:
-
-<Tabs groupId="framework">
-<TabItem value="react" label="React" default>
-
-```tsx
-import { ZKPassportQRCode } from "@zkpassport/ui/react";
-
-<ZKPassportQRCode
-  name="Your App"
-  logo="https://your-domain.com/logo.png"
-  purpose="Prove you are 18+ years old"
-  scope="adult"
-  query={(queryBuilder) => queryBuilder.gte("age", 18).done()}
-  onSuccess={async ({ proofs, result }) => {
-    const response = await fetch("/api/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ proofs, result }),
-    });
-    return (await response.json()).verified;
-  }}
-/>
-```
-
-</TabItem>
-<TabItem value="vanilla" label="Vanilla JS">
-
-```ts
-import { mount } from "@zkpassport/ui";
-
-const handle = mount(document.getElementById("zkpassport")!, {
-  name: "Your App",
-  logo: "https://your-domain.com/logo.png",
-  purpose: "Prove you are 18+ years old",
-  scope: "adult",
-  query: (queryBuilder) => queryBuilder.gte("age", 18).done(),
-  onSuccess: async ({ proofs, result }) => {
-    const response = await fetch("/api/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ proofs, result }),
-    });
-    return (await response.json()).verified;
-  },
-});
-
-// handle.update(nextOptions) — swap options
-// handle.retry()             — start a new request
-// handle.unmount()           — remove the card
-```
-
-</TabItem>
-</Tabs>
-
-As with the button, return `false` from `onSuccess` to show the card's error state.
-
 ## Handling the verification lifecycle
 
 The flow emits callbacks at each stage. With the SDK you register them on the object returned by `done()`. The button reports the intermediate stages in its own UI, so it takes only the two terminal callbacks: `onSuccess` and `onError`.
