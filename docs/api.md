@@ -42,6 +42,7 @@ async request(options: {
   keyPairOverride?: { privateKey: Uint8Array; publicKey: Uint8Array };
   cloudProverUrl?: string;
   bridgeUrl?: string;
+  config?: { rpcUrl?: string };
 }): Promise<QueryBuilder>
 ```
 
@@ -60,6 +61,7 @@ Parameters:
 - `uniqueIdentifierType` (optional): `NullifierType.NON_SALTED` (default), `NullifierType.SALTED`, or `NullifierType.NONE` for proofs without a unique identifier. A salted identifier requires `.facematch("strict")` in the query — see [Salted Unique Identifiers (OPRF)](./examples/salted-identifiers).
 - `oprfKeyId` (optional): OPRF key identifier; implies a salted unique identifier.
 - `topicOverride`, `keyPairOverride`, `cloudProverUrl`, `bridgeUrl` (optional): Advanced configuration. `cloudProverUrl` overrides the cloud prover for compressed proofs and `bridgeUrl` overrides the websocket bridge to the mobile app. Contact us if you need these.
+- `config.rpcUrl` (optional): The Ethereum RPC used when verifying the proofs this request receives. See [`verify`](#verify).
 
 :::tip
 To apply a policy defined in the [dashboard](./getting-started/policies), chain `.policy("pol_xyz")` on the returned `QueryBuilder` instead of building the query with the other methods. Most of the options above (name, logo, purpose, scope) then default to your dashboard configuration.
@@ -88,6 +90,7 @@ async verify({
   oprfKeyId,
   uniqueIdentifierType,
   verifierMode,
+  config,
 }: {
   proofs: Array<ProofResult>;
   originalQuery: Query;
@@ -98,6 +101,7 @@ async verify({
   oprfKeyId?: string;
   uniqueIdentifierType?: NullifierType.NON_SALTED | NullifierType.SALTED | NullifierType.NONE;
   verifierMode?: "auto" | "local" | "api";
+  config?: { rpcUrl?: string };
 }): Promise<{
   uniqueIdentifier: string | undefined;
   uniqueIdentifierType: NullifierType | undefined;
@@ -117,8 +121,9 @@ Parameters:
 - `scope` (optional): The scope used when requesting the proof (the policy id for a policy-driven request, unless the request set its own scope). Proofs for a different scope fail verification.
 - `devMode` (optional): Whether to enable dev mode (defaults to false). Dev mode accepts mock proofs generated from the mock passports in the app.
 - `oprfKeyId` (optional): The OPRF key id, if a salted unique identifier was requested
-- `uniqueIdentifierType` (optional): The unique identifier type requested. Proofs with a different type fail verification.
+- `uniqueIdentifierType` (optional): The unique identifier type requested. Proofs with a different type fail verification. Always pass it if you rely on the unique identifier, for example as an account key: without it, a proof with no unique identifier (`NullifierType.NONE`) still verifies, with `uniqueIdentifier` set to `undefined`.
 - `verifierMode` (optional): `"auto"` (default) verifies locally and falls back to the ZKPassport verifier API when the local result is not verified; `"local"` and `"api"` force one or the other.
+- `config.rpcUrl` (optional): The Ethereum RPC used to read the registry roots during local verification, instead of the built-in endpoint. It must serve the chain the query binds to: Sepolia in dev mode, Ethereum otherwise. You can also pass `config` to `request()`, which then uses it to verify the proofs that request receives.
 
 Returns an object containing:
 

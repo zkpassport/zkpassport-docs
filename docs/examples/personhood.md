@@ -66,15 +66,18 @@ VerifyWithZKPassport.render("#zkpassport", {
 </TabItem>
 </Tabs>
 
-On your server, recreate the query and verify the proofs (see [Quick Start](../getting-started/quick-start#verify-the-proofs-on-your-server)), then use the unique identifier:
+On your server, recreate the query and verify the proofs (see [Quick Start](../getting-started/quick-start#verify-the-proofs-on-your-server)), then use the unique identifier. Pass `uniqueIdentifierType` to `verify()`: without it, a proof that carries no unique identifier still verifies, with `uniqueIdentifier` set to `undefined`.
 
 ```typescript
+import { NullifierType } from "@zkpassport/sdk";
+
 const { query } = zkPassport.createQuery().done();
 const { verified, uniqueIdentifier } = await zkPassport.verify({
   proofs,
   originalQuery: query,
   queryResult: result,
   scope: "personhood",
+  uniqueIdentifierType: NullifierType.NON_SALTED,
 });
 if (!verified) return { registered: false };
 
