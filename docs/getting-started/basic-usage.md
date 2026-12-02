@@ -11,10 +11,10 @@ This guide covers the **self-served** flow: you describe your app and build the 
 
 There are two layers you can work with:
 
-- **[`@zkpassport/ui`](https://www.npmjs.com/package/@zkpassport/ui)** — the drop-in **Verify with ZKPassport** button, which opens ZKPassport's hosted verification page in a popup and manages the flow for you. This is the recommended starting point and what [Quick Start](./quick-start) uses.
-- **[`@zkpassport/sdk`](https://www.npmjs.com/package/@zkpassport/sdk)** — the underlying SDK (`request()`, the query builder, the lifecycle callbacks, and `verify()`). Use it directly when you want to build your own UI, and on your server to verify the proofs.
+- **[`@zkpassport/ui`](https://www.npmjs.com/package/@zkpassport/ui)** on your frontend — the drop-in **Verify with ZKPassport** button, which opens ZKPassport's hosted verification page in a popup and manages the flow for you. This is what [Quick Start](./quick-start) uses.
+- **[`@zkpassport/sdk`](https://www.npmjs.com/package/@zkpassport/sdk)** on your server — `createQuery()` and `verify()`, to check the proofs the button hands back.
 
-The two layers describe the query differently: the button takes a plain object, the SDK takes a chainable builder. Both are shown below.
+The two describe the query differently: the button takes a plain object, and the server recreates it with the SDK's chainable query builder. Both are shown below. (If you need a fully custom frontend, see [Building your own UI with the SDK](#building-your-own-ui-with-the-sdk) at the end of this page.)
 
 ## Building your query
 
@@ -43,12 +43,16 @@ The shape is the same for every attribute:
 - **`facematch: true`** — verify the person generating the proof is the one on the ID.
 
 :::note
-Whenever the button's query discloses anything, it also discloses `document_type` — that's what makes the other disclosed values decodable. Add `.disclose("document_type")` when you recreate the query on your server, or verification fails.
+Whenever the query discloses anything, `document_type` is disclosed too — that's what makes the other disclosed values decodable. `verify()` adds it to the query you recreate on your server, so you don't need to.
 :::
 
-With the SDK, you chain the same conditions on a **query builder** instead:
+On your server, you recreate the same conditions with the SDK's **query builder**:
 
 ```typescript
+import { ZKPassport, EU_COUNTRIES } from "@zkpassport/sdk";
+
+const zkPassport = new ZKPassport("your-domain.com");
+
 const { query } = zkPassport
   .createQuery()
   .disclose("firstname")
@@ -58,7 +62,7 @@ const { query } = zkPassport
   .done();
 ```
 
-`done()` finalizes the query. The builder is also what you use on your server to recreate the query for `verify()`. See the [API Reference](../api) for the full list of builder methods (`eq`, `gte`, `gt`, `lte`, `lt`, `range`, `in`, `out`, `disclose`, `bind`, `sanctions`, `facematch`); the button's object covers the common subset of these.
+`done()` finalizes the query, which you pass to `verify()` (see [Quick Start](./quick-start#verify-the-proofs-on-your-server)). See the [API Reference](../api) for the full list of builder methods (`eq`, `gte`, `gt`, `lte`, `lt`, `range`, `in`, `out`, `disclose`, `bind`, `sanctions`, `facematch`); the button's object covers the common subset of these.
 
 ## Rendering the verify button
 
@@ -129,99 +133,86 @@ const handle = VerifyWithZKPassport.render("#zkpassport", {
 </TabItem>
 </Tabs>
 
-Alongside `purpose` and `query`, the button takes what your service accepts under `service` (`scope`, `devMode`, `validity`, `uniqueIdentifierType`), per-user values to commit into the proof under `bind`, and the button's own appearance under `style` (`variant: "filled" | "outline"` and `label`). It always uses the domain of the page it runs on. See the [API Reference](../api#zkpassportui-the-verify-button) for the full list.
+Alongside `purpose` and `query`, the button takes what your service accepts under `service` (`scope`, `devMode`, `validity`, `uniqueIdentifierType`, `domain`), per-user values to commit into the proof under `bind`, and the button's own appearance under `style` (`variant: "filled" | "outline"` and `label`). It uses the domain of the page it runs on unless you set `service.domain`. See the [API Reference](../api#zkpassportui-the-verify-button) for the full list.
 
-## Handling the verification lifecycle
+## Handling the result
 
-The flow emits callbacks at each stage. With the SDK you register them on the object returned by `done()`. The button reports the intermediate stages in its own UI, so it takes only the two terminal callbacks: `onSuccess` and `onError`.
-
-### Request received (SDK)
-
-Triggered when the user has scanned the QR code (or clicked the link) and now sees the request popup on their device with your app details and the attributes you requested.
-
-```typescript
-onRequestReceived(() => {
-  console.log("Request received");
-});
-```
-
-### Proof generation started (SDK)
-
-Triggered when the user has accepted the request and the proof is being generated. Expect this to take up to ~10 seconds on a decent connection.
-
-```typescript
-onGeneratingProof(() => {
-  console.log("Generating proof");
-});
-```
-
-### Individual proof generated (SDK)
-
-Triggered each time one of the underlying proofs is generated. You usually don't need this — expect at least 4 proofs, sometimes more depending on what you requested.
-
-```typescript
-onProofGenerated(({ proof, vkeyHash, version, name }) => {
-  console.log("Proof generated", proof);
-});
-```
+The button shows the intermediate stages (request received, generating proofs) in its own UI, so it takes only the two terminal callbacks: `onSuccess` and `onError`.
 
 ### Success
 
-The main callback. Triggered once all proofs have been generated. You get the raw `proofs` and the `result` of your query.
+`onSuccess` is called once all proofs have been generated. You get the raw `proofs` and the `result` of your query:
+
+```typescript
+import type { ProofResult, QueryResult } from "@zkpassport/ui";
+
+// Pass it as onSuccess={handleSuccess} (React) or onSuccess: handleSuccess (vanilla)
+async function handleSuccess({ proofs, result }: { proofs: ProofResult[]; result: QueryResult }) {
+  // Send the proofs and the result to your server to verify them
+  const response = await fetch("/api/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ proofs, result }),
+  });
+  // Returning false (or throwing) shows the button's error state instead of success
+  return (await response.json()).verified;
+}
+```
 
 :::warning
 The proofs aren't verified yet. Verify them on your server with [`verify()`](../api#verify) before trusting the result — see [Quick Start](./quick-start#verify-the-proofs-on-your-server). `verify()` also returns the unique identifier tied to the user's ID (see [Personhood](../examples/personhood)).
 :::
 
+Once `verify()` succeeds on your server, read the outcome of each condition from the `result`:
+
 ```typescript
-onSuccess(({ proofs, result }) => {
-  // Access the query results
-  console.log("firstname", result.firstname.disclose.result);
-  console.log("age over 18", result.age.gte.result);
-  console.log("nationality in EU", result.nationality.in.result);
-  console.log("nationality not from Scandinavia", result.nationality.out.result);
+console.log("firstname", result.firstname?.disclose?.result);
+console.log("age over 18", result.age?.gte?.result);
+console.log("nationality in EU", result.nationality?.in?.result);
+console.log("nationality not from Scandinavia", result.nationality?.out?.result);
 
-  // Access the original request parameters
-  console.log("age over", result.age.gte.expected);
-
-  // Send the proofs and the result to your server to verify them
-});
+// The expected values of the original query
+console.log("age over", result.age?.gte?.expected);
 ```
 
-With the button, your `onSuccess` handler decides the final state: return `false` (or throw) to show the error state, for example when your server rejects the proofs.
+### Errors
 
-`onResult` is deprecated in favor of `onSuccess`, and the button doesn't support it.
+`onError` receives a `ZKPassportError`. Its `kind` says what happened (`"rejected"`, `"closed"`, `"bridge-lost"`, `"failed"` or `"blocked"`), and `cancelled` is true when the user simply didn't finish — handy for keeping those out of your error reporting:
 
-### Rejection and errors
-
-With the SDK, a rejection and an error are separate callbacks:
-
-```typescript
-onReject(() => console.log("User rejected the request"));
-onError((message) => console.log("Error during verification", message));
-```
-
-The button folds both into `onError`, which receives a `ZKPassportError`. Its `kind` says what happened (`"rejected"`, `"closed"`, `"bridge-lost"`, `"failed"` or `"blocked"`), and `cancelled` is true when the user simply didn't finish — handy for keeping those out of your error reporting:
-
-```typescript
-onError((error) => {
-  if (error.cancelled) return; // the user declined or closed the window
-  console.log("Verification failed", error.kind, error.message);
-});
+```tsx
+<VerifyWithZKPassport
+  purpose="Prove you are 18+ years old"
+  query={{ age: { min: 18 } }}
+  onSuccess={handleSuccess}
+  onError={(error) => {
+    if (error.cancelled) return; // the user declined or closed the window
+    console.log("Verification failed", error.kind, error.message);
+  }}
+/>
 ```
 
 And that's it! Use the `uniqueIdentifier` returned by `verify()` to identify the user in your database and the results to drive your logic. For more, see the [examples](../examples) section.
 
-## Using the SDK directly
+## Additional configuration
 
-If you need full control over the UI, skip `@zkpassport/ui` and use the SDK directly. Initialize it with your domain, call `request()`, build the query, and use the returned `url` to render your own QR code or link.
+The button accepts a few more options:
+
+- **`mode`** — the proof mode: `"fast"` (default), `"compressed"`, or `"compressed-evm"` (required for [onchain verification](./onchain)).
+- **`service.validity`** — how many seconds ago the proof checking the ID's expiry date may have been generated. Defaults to 7 days.
+- **`service.devMode`** — accept mock proofs from the dev-mode passports. See [Dev Mode](./dev-mode).
+- **`service.uniqueIdentifierType`** — `"non-salted"` (default), `"salted"` or `"none"`. A salted identifier requires strict [FaceMatch](../examples/facematch) in the query. See [Salted Unique Identifiers (OPRF)](../examples/salted-identifiers).
+
+Pass the same `validity`, `devMode` and `uniqueIdentifierType` to `verify()` on your server. See the [API Reference](../api#zkpassportui-the-verify-button) for the complete list and exact types.
+
+## Building your own UI with the SDK
+
+The button covers most apps. If you need full control over the frontend, you can skip `@zkpassport/ui` and drive the request with the SDK in the browser: call `request()`, build the query with the query builder, and use the returned `url` to render your own QR code or link.
 
 ```typescript
 import { ZKPassport, EU_COUNTRIES } from "@zkpassport/sdk";
 
-// In Node.js (or to override detection) pass your domain explicitly.
-// In the browser you can omit it — it's inferred from window.location.
-const zkPassport = new ZKPassport("your-domain.com");
+// In the browser the domain is inferred from window.location
+const zkPassport = new ZKPassport();
 
 const queryBuilder = await zkPassport.request({
   name: "Your App Name",
@@ -230,31 +221,28 @@ const queryBuilder = await zkPassport.request({
   scope: "eu-adult-not-scandinavia",
 });
 
-const { url, onSuccess, onRequestReceived, onError } = queryBuilder
-  .disclose("firstname")
-  .gte("age", 18)
-  .in("nationality", EU_COUNTRIES)
-  .out("nationality", ["Sweden", "Denmark"])
-  .done();
+const { url, onRequestReceived, onGeneratingProof, onProofGenerated, onSuccess, onReject, onError } =
+  queryBuilder
+    .disclose("firstname")
+    .gte("age", 18)
+    .in("nationality", EU_COUNTRIES)
+    .out("nationality", ["Sweden", "Denmark"])
+    .done();
 
 // `url` links to the ZKPassport app. Encode it in a QR code with a library
 // such as `qrcode`, or render it as a link if the user is on their phone:
 //   <a href={url}>Verify with ZKPassport</a>
 
-onSuccess(({ proofs, result }) => {
-  // Send the proofs and the result to your server and verify them there
-});
+// The user scanned the QR code (or opened the link) and sees your request
+onRequestReceived(() => console.log("Request received"));
+// The user accepted the request; expect up to ~10 seconds of proving
+onGeneratingProof(() => console.log("Generating proof"));
+// Each of the underlying proofs (at least 4); you usually don't need this
+onProofGenerated(({ name, index, total }) => console.log("Proof generated", name, index, total));
+// All proofs arrived; send them to your server and verify them there
+onSuccess(({ proofs, result }) => {});
+onReject(() => console.log("User rejected the request"));
+onError((message) => console.log("Error during verification", message));
 ```
 
-## Additional configuration
-
-`request()` (and the corresponding props on `@zkpassport/ui`) accept a few more options:
-
-- **`mode`** — the proof mode: `"fast"` (default), `"compressed"`, or `"compressed-evm"` (required for [onchain verification](./onchain)).
-- **`validity`** — how many seconds ago the proof checking the ID's expiry date may have been generated. Defaults to 7 days.
-- **`devMode`** — accept mock proofs from the dev-mode passports. See [Dev Mode](./dev-mode).
-- **`uniqueIdentifierType`** / **`oprfKeyId`** — opt into a salted unique identifier. A salted identifier requires strict [FaceMatch](../examples/facematch) in the query. See [Salted Unique Identifiers (OPRF)](../examples/salted-identifiers).
-
-On the button, `devMode`, `validity` and `uniqueIdentifierType` go under `service`; `mode` stays a top-level option.
-
-See the [API Reference](../api) for the complete list and exact types.
+`request()` takes the same settings as the button's `service` as top-level options (`scope`, `mode`, `validity`, `devMode`, `uniqueIdentifierType`), with `uniqueIdentifierType` as a [`NullifierType`](../api#additional-types). To apply a [dashboard policy](./policies), chain [`.policy("pol_xyz")`](../api#policy) instead of the conditions. `onResult` is deprecated in favor of `onSuccess`. See the [API Reference](../api) for the full list of options and callbacks.

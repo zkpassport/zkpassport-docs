@@ -33,7 +33,7 @@ ZKPassport maintains a deployed [`ZKPassportVerifier`](https://etherscan.io/addr
 
 ### 1. Build your query for onchain verification
 
-To verify proofs on EVM chains, set `mode` to `"compressed-evm"`. Bind the user's address (and optionally the chain and custom data) so the proof is tied to the on-chain transaction. The button takes these as a `bind` object; the SDK takes them as `.bind()` calls on the query builder.
+To verify proofs on EVM chains, set `mode` to `"compressed-evm"`. Bind the user's address (and optionally the chain and custom data) so the proof is tied to the on-chain transaction. The button takes these as a `bind` object: `account` is the user's address, `chainId` the chain the proof will be verified on, and `data` any custom data.
 
 <Tabs groupId="framework">
 <TabItem value="react" label="React" default>
@@ -62,31 +62,29 @@ import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
 ```
 
 </TabItem>
-<TabItem value="sdk" label="SDK">
+<TabItem value="vanilla" label="Vanilla JS">
 
-```typescript
-import { ZKPassport } from "@zkpassport/sdk";
+```ts
+import { VerifyWithZKPassport } from "@zkpassport/ui/button";
 
-const zkPassport = new ZKPassport("your-domain.com");
-
-// Create a request with your app details
-const queryBuilder = await zkPassport.request({
-  name: "Your App Name",
-  logo: "https://your-domain.com/logo.png",
+VerifyWithZKPassport.render("#zkpassport", {
   purpose: "Doing something",
-  scope: "my-scope",
+  service: { scope: "my-scope" },
   // To verify proofs on EVM chains, you need to set the mode to "compressed-evm"
   mode: "compressed-evm",
+  query: {
+    nationality: { disclose: true },
+    document_type: { disclose: true },
+    age: { min: 18 },
+  },
+  bind: {
+    account: "0x1234567890123456789012345678901234567890",
+    // The chain where the proof will be verified (1 is Ethereum mainnet)
+    chainId: 1,
+    data: "my-custom-data",
+  },
+  onSuccess: handleResult,
 });
-
-const { url, onSuccess } = queryBuilder
-  .disclose("nationality")
-  .disclose("document_type")
-  .gte("age", 18)
-  .bind("user_address", "0x1234567890123456789012345678901234567890")
-  .bind("chain", "ethereum")
-  .bind("custom_data", "my-custom-data")
-  .done();
 ```
 
 </TabItem>
@@ -110,7 +108,7 @@ const {
 
 ### 3. Generate Verification Parameters from Proof
 
-When a user completes a verification, the `onSuccess` callback gives you the generated `proofs`. Pick the EVM proof (its `name` starts with `outer_evm`) and pass it to `getSolidityVerifierParameters` to prepare the parameters for the verifier contract. With the button, create a `ZKPassport` instance with the domain of the page the button runs on.
+When a user completes a verification, the `onSuccess` callback gives you the generated `proofs`. Pick the EVM proof (its `name` starts with `outer_evm`) and pass it to `getSolidityVerifierParameters` to prepare the parameters for the verifier contract. Create the `ZKPassport` instance with the domain of the page the button runs on.
 
 ```typescript
 import { ZKPassport } from "@zkpassport/sdk";
@@ -596,14 +594,13 @@ contract YourContract {
 }
 ```
 
-### 5. Use the SDK to connect your frontend and your smart contract
+### 5. Connect your frontend to your smart contract
 
-Connect your frontend to the smart contract using the SDK:
+Submit the verification parameters to your contract, here with [viem](https://viem.sh):
 
 ```typescript
-import { createWalletClient, createPublicClient, http } from "viem";
+import { createWalletClient, createPublicClient, custom, http } from "viem";
 import { mainnet } from "viem/chains";
-import { custom } from "viem/wallet";
 
 // `verifierParams` are the parameters returned by getSolidityVerifierParameters in step 3
 async function verifyOnChain(verifierParams, walletProvider, isIDCard) {

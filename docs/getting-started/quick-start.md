@@ -118,10 +118,10 @@ The `query` is a plain object: one entry per attribute, with `min`/`max` for bou
 
 ## Verify the proofs on your server
 
-On your server, recreate the same query with `createQuery()` and pass it to `verify()` along with the proofs, the result, and the scope you used. Create the `ZKPassport` instance with the domain of the page the button runs on.
+On your server, recreate the same query with `createQuery()` and pass it to `verify()` along with the proofs, the result, and the scope you used. Create the `ZKPassport` instance with the domain of the page the button runs on (or the `service.domain` you set on the button).
 
 ```ts
-import { ZKPassport } from "@zkpassport/sdk";
+import { ZKPassport, NullifierType } from "@zkpassport/sdk";
 
 const zkPassport = new ZKPassport("your-domain.com");
 
@@ -135,10 +135,12 @@ export async function verifyProofs({ proofs, result }) {
     originalQuery: query,
     queryResult: result,
     scope: "adult",
+    // Refuse proofs that carry no unique identifier
+    uniqueIdentifierType: NullifierType.NON_SALTED,
   });
 
   if (verified) {
-    console.log("User is 18+", result.age.gte.result);
+    console.log("User is 18+", result.age?.gte?.result);
     // The same ID always gets the same identifier for your domain and scope
     console.log("Unique identifier", uniqueIdentifier);
   }
@@ -150,7 +152,7 @@ That's a complete, working verification flow. See the [Client-Server example](..
 
 ## Where to go next
 
-- **[Basic Usage](./basic-usage)** — build richer queries, understand the full lifecycle callbacks, and drop down to the SDK directly when you need custom UI.
+- **[Basic Usage](./basic-usage)** — build richer queries, handle results and errors, and build your own UI with the SDK if you need to.
 - **[Dashboard & Policies](./policies)** — manage branding and the exact request from the [ZKPassport Dashboard](https://dashboard.zkpassport.id) and reference it by its policy id instead of building the query in code.
 - **[Examples](../examples)** — age, nationality, residency, personhood, KYC, FaceMatch, and client-server verification.
 

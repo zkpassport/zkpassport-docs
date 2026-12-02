@@ -92,8 +92,6 @@ async function handleResult({ proofs, result }) {
     .disclose("fullname")
     .disclose("expiry_date")
     .disclose("document_number")
-    // Disclosing anything also discloses the document type, so ask for it here too
-    .disclose("document_type")
     // sanctions: true on the button is the strict check
     .sanctions("all", "all", { strict: true })
     .facematch("strict")

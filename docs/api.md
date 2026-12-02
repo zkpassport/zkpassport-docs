@@ -396,7 +396,7 @@ Requires that the ID holder is not part of any of the specified sanction lists. 
 
 - `countries` (optional): The country or list of countries whose sanction lists to check against. Defaults to `"all"`.
 - `lists` (optional): The specific lists to check against. Defaults to `"all"`.
-- `options.strict` (optional): When `true`, the check is done against the last name and first name only, which has a higher false-positive rate but is harder to evade. When `false` (default), matches need to include the date of birth and name, or the passport number and nationality.
+- `options.strict` (optional): When `true` (default), the check is done against the last name and first name only, which has a higher false-positive rate but is harder to evade. When `false`, matches need to include the date of birth and name, or the passport number and nationality.
 
 :::note
 As of today, checks run against all of the available lists (US, UK, EU, Switzerland), so `countries` and `lists` accept `"all"`. Support for specific lists is planned.
@@ -785,12 +785,9 @@ type IDCredential = string; // Type for ID credential fields
 // ZKPassportVerifier is deployed — see Onchain Verification for the current list.
 type SupportedChain =
   // Mainnets
-  | "ethereum" | "base" | "arbitrum" | "optimism" | "polygon"
-  | "celo" | "gnosis" | "scroll" | "linea" | "world_chain"
+  | "ethereum" | "base" | "robinhood" | "aztec"
   // Testnets
-  | "ethereum_sepolia" | "base_sepolia" | "arbitrum_sepolia" | "polygon_amoy"
-  | "celo_sepolia" | "gnosis_chiado" | "scroll_sepolia" | "linea_sepolia"
-  | "world_chain_sepolia" | "local";
+  | "ethereum_sepolia" | "aztec_testnet" | "local";
 
 // The kind of unique identifier (nullifier) tied to the result
 enum NullifierType {
@@ -905,7 +902,7 @@ The expected format for countries are alpha-3 country codes. However, the SDK au
 npm install @zkpassport/sdk @zkpassport/ui
 ```
 
-The button always uses the domain of the page it runs on, so verify the proofs on your server with a `ZKPassport` instance created for that same domain.
+The button uses the domain of the page it runs on, unless you set `service.domain` (the page's origin must then be listed under that domain's allowed origins in the dashboard). Verify the proofs on your server with a `ZKPassport` instance created for that same domain.
 
 ### React — `VerifyWithZKPassport`
 
@@ -921,6 +918,8 @@ function VerifyWithZKPassport(
       errorKind: ZKPassportErrorKind | null;
       // Set when the browser can't host the verification window
       openInBrowserUrl: string | null;
+      // A verification started before this page loaded is still open; verify() resumes it
+      resumable: boolean;
       isLoading: boolean;
       verify: () => void;
     }) => ReactNode;
@@ -974,7 +973,9 @@ type VerifyWithZKPassportOptions = {
 
   // What your service accepts, as opposed to what the query asks of the ID
   service?: {
-    domain?: string; // Defaults to the domain of the page the button runs on
+    // Defaults to the domain of the page the button runs on. Another domain must list
+    // the page's origin under its allowed origins in the dashboard
+    domain?: string;
     scope?: string; // Defaults to the policy id, then to the domain
     uniqueIdentifierType?: "salted" | "non-salted" | "none";
     validity?: number;
@@ -1032,7 +1033,7 @@ type Query = {
 };
 ```
 
-When you recreate the query on your server for [`verify()`](#verify), use the builder equivalents: `min`/`max` are `gte`/`lte`, `included`/`excluded` are `in`/`out`, and `sanctions: true` is `.sanctions("all", "all", { strict: true })`. Disclosing anything also discloses `document_type`, since it is what makes the other disclosed values decodable.
+When you recreate the query on your server for [`verify()`](#verify), use the builder equivalents: `min`/`max` are `gte`/`lte`, `included`/`excluded` are `in`/`out`, `sanctions: true` is `.sanctions()` (strict by default) and `facematch: true` is `.facematch("strict")`. Disclosing anything also discloses `document_type`, since it is what makes the other disclosed values decodable; `verify()` adds it to the recreated query for you.
 
 ### Errors
 
@@ -1050,8 +1051,12 @@ class ZKPassportError extends Error {
   kind: ZKPassportErrorKind;
   // True when the user simply did not finish ("rejected" or "closed")
   cancelled: boolean;
+  // Set for some app-reported failures
+  code?: "unsupported-id" | "id-not-accepted" | "device-unsupported" | "requirements-not-met";
 }
 ```
+
+`ZKPassportError` isn't exported by the package; branch on `error.kind` rather than `instanceof`.
 
 :::note
 The button's styles are injected as a `<style>` tag. To restyle it, set the `--zkp-btn-*` CSS custom properties (for example `--zkp-btn-bg`, `--zkp-btn-fg`, `--zkp-btn-radius` or `--zkp-btn-font-size`) on the mount element or any ancestor, or pass a function as `children` to render your own trigger.

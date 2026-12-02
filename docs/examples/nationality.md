@@ -108,7 +108,7 @@ Disclose the user's actual nationality.
 
 ```typescript
 const query = { nationality: { disclose: true } };
-// On your server: .disclose("nationality").disclose("document_type")
+// On your server: .disclose("nationality")
 
 // Once verify() succeeds
 const nationality = result.nationality.disclose.result;

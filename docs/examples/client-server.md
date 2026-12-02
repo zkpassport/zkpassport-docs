@@ -127,7 +127,7 @@ On the server, recreate the original query and pass it to `verify()` (as `origin
 ```javascript
 // server.js (Node.js with Express)
 const express = require("express");
-const { ZKPassport } = require("@zkpassport/sdk");
+const { ZKPassport, NullifierType } = require("@zkpassport/sdk");
 const bodyParser = require("body-parser");
 const { createUser } = require("./db"); // Your database logic
 
@@ -151,13 +151,7 @@ app.post("/register", async (req, res) => {
     const zkPassport = new ZKPassport("your-domain.com");
 
     // Recreate the same query as the client instead of accepting it from the request
-    // Disclosing anything also discloses the document type, so ask for it here too
-    const { query } = zkPassport
-      .createQuery()
-      .gte("age", 18)
-      .disclose("nationality")
-      .disclose("document_type")
-      .done();
+    const { query } = zkPassport.createQuery().gte("age", 18).disclose("nationality").done();
 
     // Verify the proofs
     const { verified, queryResultErrors, uniqueIdentifier } = await zkPassport.verify({
@@ -166,6 +160,8 @@ app.post("/register", async (req, res) => {
       queryResult: verification.queryResult,
       // The same scope as the request
       scope: "registration",
+      // The identifier is the account key, so refuse proofs without one
+      uniqueIdentifierType: NullifierType.NON_SALTED,
     });
 
     if (!verified) {
