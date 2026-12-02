@@ -20,10 +20,10 @@ const sidebars: SidebarsConfig = {
       label: "Getting Started",
       items: [
         "getting-started/quick-start",
-        "getting-started/basic-usage",
+        "getting-started/queries",
         "getting-started/policies",
-        "getting-started/dev-mode",
         "getting-started/onchain",
+        "getting-started/dev-mode",
       ],
     },
     {

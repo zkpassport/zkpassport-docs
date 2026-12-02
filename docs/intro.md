@@ -38,7 +38,7 @@ There are two ways to define what you ask users to prove. Both produce the same 
 | **Proof storage** | You handle it yourself | Auditable proof storage in the dashboard |
 | **Best for** | Keeping everything in code; queries that vary at runtime | Centralized config, auditable records, reuse across apps |
 
-**Pick self-served** if you want to get started immediately, keep everything in code, or build queries dynamically. Start with [Basic Usage](./getting-started/basic-usage).
+**Pick self-served** if you want to get started immediately, keep everything in code, or build queries dynamically. Start with the [Quick Start](./getting-started/quick-start).
 
 **Pick the dashboard** if you'd rather manage branding and the request in one place, get auditable proof storage, and reuse it across apps without redeploying. See [Dashboard & Policies](./getting-started/policies).
 

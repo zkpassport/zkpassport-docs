@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 You can verify someone's age without learning their date of birth nor their actual age.
 
-These examples use the [`@zkpassport/ui`](../getting-started/quick-start) verify button and verify the proofs on your server. The query you build is what matters — see [Basic Usage](../getting-started/basic-usage) for how to use the SDK directly instead.
+These examples use the [`@zkpassport/ui`](../getting-started/quick-start) verify button and verify the proofs on your server. The query you build is what matters — see [Queries](../getting-started/queries) for its full shape.
 
 ## Verify if the user is over 18 years old
 

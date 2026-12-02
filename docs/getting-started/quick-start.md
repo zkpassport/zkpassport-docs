@@ -114,7 +114,7 @@ Without a bundler, load the button from ZKPassport's CDN. Put both scripts at th
 </TabItem>
 </Tabs>
 
-The `query` is a plain object: one entry per attribute, with `min`/`max` for bounds, `included`/`excluded` for country sets, and `disclose: true` to reveal a value. See [Basic Usage](./basic-usage#building-your-query) for the full shape.
+The `query` is a plain object: one entry per attribute, with `min`/`max` for bounds, `included`/`excluded` for country sets, and `disclose: true` to reveal a value. See [Queries](./queries) for the full shape.
 
 ## Verify the proofs on your server
 
@@ -150,9 +150,44 @@ export async function verifyProofs({ proofs, result }) {
 
 That's a complete, working verification flow. See the [Client-Server example](../examples/client-server) for a full server.
 
+## Handle errors
+
+Add `onError` to react when a verification doesn't finish. It receives a `ZKPassportError`: its `kind` says what happened (`"rejected"`, `"closed"`, `"bridge-lost"`, `"failed"` or `"blocked"`), and `cancelled` is true when the user simply didn't finish, which is handy for keeping those out of your error reporting.
+
+```tsx
+<VerifyWithZKPassport
+  purpose="Prove you are 18+ years old"
+  service={{ scope: "adult" }}
+  query={{ age: { min: 18 } }}
+  onSuccess={handleSuccess}
+  onError={(error) => {
+    if (error.cancelled) return; // the user declined or closed the window
+    console.log("Verification failed", error.kind, error.message);
+  }}
+/>
+```
+
+The button shows the intermediate stages (request received, generating proofs) in its own UI, so `onSuccess` and `onError` are the only callbacks.
+
+## Options
+
+Alongside `purpose` and `query`, the button takes:
+
+- **`service`** — what your service accepts:
+  - `scope` — ties the user's [unique identifier](../examples/personhood) to a use case. Defaults to your domain.
+  - `uniqueIdentifierType` — `"non-salted"` (default), `"salted"` or `"none"`. A salted identifier requires `facematch: true` in the query; see [Salted Unique Identifiers](../examples/salted-identifiers).
+  - `validity` — how many seconds ago the proof checking the ID's expiry date may have been generated. Defaults to 7 days.
+  - `devMode` — accept mock proofs; see [Dev Mode](./dev-mode).
+  - `domain` — the domain to verify as. Defaults to the page's domain; another domain must list the page's origin under its allowed origins in the dashboard.
+- **`mode`** — the proof mode: `"fast"` (default), `"compressed"`, or `"compressed-evm"` for [onchain verification](./onchain).
+- **`bind`** — per-user values committed into the proof: `account`, `chainId` and `data`.
+- **`style`** — the button's look: `variant` (`"filled"` or `"outline"`) and `label`.
+
+Pass the same `scope`, `uniqueIdentifierType`, `validity` and `devMode` to `verify()` on your server. See the [API Reference](../api#zkpassportui-the-verify-button) for the exact types.
+
 ## Where to go next
 
-- **[Basic Usage](./basic-usage)** — build richer queries, handle results and errors, and build your own UI with the SDK if you need to.
+- **[Queries](./queries)** — everything you can verify or disclose, and how to recreate the query on your server.
 - **[Dashboard & Policies](./policies)** — manage branding and the exact request from the [ZKPassport Dashboard](https://dashboard.zkpassport.id) and reference it by its policy id instead of building the query in code.
 - **[Examples](../examples)** — age, nationality, residency, personhood, KYC, FaceMatch, and client-server verification.
 

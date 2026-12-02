@@ -108,8 +108,8 @@ const config = {
                 to: "/getting-started/quick-start",
               },
               {
-                label: "Basic Usage",
-                to: "/getting-started/basic-usage",
+                label: "Queries",
+                to: "/getting-started/queries",
               },
               {
                 label: "FAQ",
