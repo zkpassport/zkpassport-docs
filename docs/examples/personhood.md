@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 3
 ---
 
 import Tabs from '@theme/Tabs';
@@ -23,7 +23,7 @@ To have a proof of unique ID, simply initiate a request with no information disc
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 <VerifyWithZKPassport
   purpose="Prove your personhood"
@@ -45,7 +45,7 @@ import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render("#zkpassport", {
   purpose: "Prove your personhood",

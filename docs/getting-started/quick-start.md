@@ -27,7 +27,7 @@ The button takes a `purpose` to show the user and a `query` describing what to v
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 export default function VerifyPage() {
   return (
@@ -56,7 +56,7 @@ In the Next.js App Router, the React entry is marked `"use client"`, so import i
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 // Renders into an existing element, e.g. <div id="zkpassport"></div>
 const handle = VerifyWithZKPassport.render("#zkpassport", {
@@ -114,14 +114,14 @@ Without a bundler, load the button from ZKPassport's CDN. Put both scripts at th
 </TabItem>
 </Tabs>
 
-The `query` is a plain object: one entry per attribute, with `min`/`max` for bounds, `included`/`excluded` for country sets, and `disclose: true` to reveal a value. See [Basic Usage](./basic-usage#building-your-query) for the full shape.
+The `query` is a plain object: one entry per attribute, with `min`/`max` for bounds, `included`/`excluded` for country sets, and `disclose: true` to reveal a value. See [Queries](./queries) for the full shape.
 
 ## Verify the proofs on your server
 
-On your server, recreate the same query with `createQuery()` and pass it to `verify()` along with the proofs, the result, and the scope you used. Create the `ZKPassport` instance with the domain of the page the button runs on.
+On your server, recreate the same query with `createQuery()` and pass it to `verify()` along with the proofs, the result, and the scope you used. Create the `ZKPassport` instance with the domain of the page the button runs on (or the `service.domain` you set on the button).
 
 ```ts
-import { ZKPassport } from "@zkpassport/sdk";
+import { ZKPassport, NullifierType } from "@zkpassport/sdk";
 
 const zkPassport = new ZKPassport("your-domain.com");
 
@@ -135,10 +135,12 @@ export async function verifyProofs({ proofs, result }) {
     originalQuery: query,
     queryResult: result,
     scope: "adult",
+    // Refuse proofs that carry no unique identifier
+    uniqueIdentifierType: NullifierType.NON_SALTED,
   });
 
   if (verified) {
-    console.log("User is 18+", result.age.gte.result);
+    console.log("User is 18+", result.age?.gte?.result);
     // The same ID always gets the same identifier for your domain and scope
     console.log("Unique identifier", uniqueIdentifier);
   }
@@ -146,13 +148,53 @@ export async function verifyProofs({ proofs, result }) {
 }
 ```
 
-That's a complete, working verification flow. See the [Client-Server example](../examples/client-server) for a full server.
+That's a complete, working verification flow. A few rules keep it secure:
+
+- **Verify on your server.** Never trust the result in the browser alone; it can be tampered with.
+- **Recreate the query on your server**, as above, rather than accepting it from the request.
+- **Match the domain and scope.** The server's `ZKPassport` instance must use the domain the button verified as, and `verify()` must get the same `scope`.
+- **Use HTTPS** between your frontend and your server.
+
+## Handle errors
+
+Add `onError` to react when a verification doesn't finish. It receives a `ZKPassportError`: its `kind` says what happened (`"rejected"`, `"closed"`, `"bridge-lost"`, `"failed"` or `"blocked"`), and `cancelled` is true when the user simply didn't finish, which is handy for keeping those out of your error reporting.
+
+```tsx
+<VerifyWithZKPassport
+  purpose="Prove you are 18+ years old"
+  service={{ scope: "adult" }}
+  query={{ age: { min: 18 } }}
+  onSuccess={handleSuccess}
+  onError={(error) => {
+    if (error.cancelled) return; // the user declined or closed the window
+    console.log("Verification failed", error.kind, error.message);
+  }}
+/>
+```
+
+The button shows the intermediate stages (request received, generating proofs) in its own UI, so `onSuccess` and `onError` are the only callbacks.
+
+## Options
+
+Alongside `purpose` and `query`, the button takes:
+
+- **`service`** — what your service accepts:
+  - `scope` — ties the user's [unique identifier](../examples/personhood) to a use case. Defaults to your domain.
+  - `uniqueIdentifierType` — `"non-salted"` (default), `"salted"` or `"none"`. A salted identifier requires `facematch: true` in the query; see [Salted Unique Identifiers](../examples/salted-identifiers).
+  - `validity` — how many seconds ago the proof checking the ID's expiry date may have been generated. Defaults to 7 days.
+  - `devMode` — accept mock proofs; see [Dev Mode](./dev-mode).
+  - `domain` — the domain to verify as. Defaults to the page's domain; another domain must list the page's origin under its allowed origins in the dashboard.
+- **`mode`** — the proof mode: `"fast"` (default), `"compressed"`, or `"compressed-evm"` for [onchain verification](./onchain).
+- **`bind`** — per-user values committed into the proof: `account`, `chainId` and `data`.
+- **`style`** — the button's look: `variant` (`"filled"` or `"outline"`) and `label`.
+
+Pass the same `scope`, `uniqueIdentifierType`, `validity` and `devMode` to `verify()` on your server. See the [API Reference](../api#zkpassportui-the-verify-button) for the exact types.
 
 ## Where to go next
 
-- **[Basic Usage](./basic-usage)** — build richer queries, understand the full lifecycle callbacks, and drop down to the SDK directly when you need custom UI.
+- **[Queries](./queries)** — everything you can verify or disclose, and how to recreate the query on your server.
 - **[Dashboard & Policies](./policies)** — manage branding and the exact request from the [ZKPassport Dashboard](https://dashboard.zkpassport.id) and reference it by its policy id instead of building the query in code.
-- **[Examples](../examples)** — age, nationality, residency, personhood, KYC, FaceMatch, and client-server verification.
+- **[Examples](../examples)** — age, nationality and residency checks, personhood, salted identifiers, KYC and FaceMatch.
 
 :::tip
 Prefer a full project to start from? Check out our Next.js boilerplate [here](https://github.com/zkpassport/zkpassport-sdk-example).

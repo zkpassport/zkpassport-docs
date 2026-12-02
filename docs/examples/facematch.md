@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 6
 ---
 
 import Tabs from '@theme/Tabs';
@@ -19,7 +19,7 @@ This example uses the [`@zkpassport/ui`](../getting-started/quick-start) verify 
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 <VerifyWithZKPassport
   purpose="Prove you are the person on the ID"
@@ -41,7 +41,7 @@ import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render("#zkpassport", {
   purpose: "Prove you are the person on the ID",

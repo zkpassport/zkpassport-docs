@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
 import Tabs from '@theme/Tabs';
@@ -31,13 +31,13 @@ Once enabled, mock IDs issued by the Zero Knowledge Republic (with different dat
 
 ## Enable Dev Mode in the SDK
 
-To enable dev mode, set `devMode` to `true`. Without it, proofs from mock passports are considered invalid. It's available under `service` on the `@zkpassport/ui` button and as an option on `request()` when using the SDK directly. When you verify the proofs on your server, pass `devMode: true` to `verify()` as well.
+To enable dev mode, set `devMode` to `true`. Without it, proofs from mock passports are considered invalid. Set it under `service` on the `@zkpassport/ui` button, and pass `devMode: true` to `verify()` when you verify the proofs on your server.
 
 <Tabs groupId="framework">
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 <VerifyWithZKPassport
   purpose="Your Purpose"
@@ -54,7 +54,7 @@ import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render("#zkpassport", {
   purpose: "Your Purpose",
@@ -68,22 +68,18 @@ VerifyWithZKPassport.render("#zkpassport", {
 ```
 
 </TabItem>
-<TabItem value="sdk" label="SDK">
+</Tabs>
+
+On your server, pass `devMode: true` to `verify()` too:
 
 ```typescript
-import { ZKPassport } from "@zkpassport/sdk";
-
-const zkPassport = new ZKPassport("your-domain.com");
-
-const queryBuilder = await zkPassport.request({
-  name: "Your App Name",
-  logo: "https://your-domain.com/logo.png",
-  purpose: "Your Purpose",
+const { query } = zkPassport.createQuery().gte("age", 18).done();
+const { verified } = await zkPassport.verify({
+  proofs,
+  originalQuery: query,
+  queryResult: result,
   scope: "your-scope",
-  // Enable dev mode here
+  // Accept mock proofs; never enable this in production
   devMode: true,
 });
 ```
-
-</TabItem>
-</Tabs>
