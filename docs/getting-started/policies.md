@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 The [ZKPassport Dashboard](https://dashboard.zkpassport.id) lets you define a verification request — its query and branding — in one place and reference it from your code by id. A saved request is called a **policy**.
 
-Applying a policy produces the same verification flow as a [self-served](./queries) request; the difference is that the request lives in the dashboard, so you can change it without redeploying, reuse it across apps, and get auditable proof storage.
+Applying a policy produces the same verification flow as passing a [query](./queries) in code; the difference is that the query lives in the dashboard, so you can change it without redeploying, reuse it across apps, and get auditable proof storage.
 
 ## Setup
 
