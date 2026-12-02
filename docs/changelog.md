@@ -79,7 +79,7 @@ SDK 0.17.x requires version **1.4.0 or higher** of the ZKPassport mobile app. Ol
 
 ### Breaking Changes
 
-- `verify()` now requires the original query object. Pass it as `originalQuery` (the `query` returned by `done()`, or captured from the `@zkpassport/ui` `query` callback) in addition to `queryResult`. See the [Client-Server example](./examples/client-server).
+- `verify()` now requires the original query object. Pass it as `originalQuery` (the `query` returned by `done()`, or captured from the `@zkpassport/ui` `query` callback) in addition to `queryResult`. See [Quick Start](./getting-started/quick-start#verify-the-proofs-on-your-server).
 
 ### New Features
 

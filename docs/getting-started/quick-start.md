@@ -148,7 +148,12 @@ export async function verifyProofs({ proofs, result }) {
 }
 ```
 
-That's a complete, working verification flow. See the [Client-Server example](../examples/client-server) for a full server.
+That's a complete, working verification flow. A few rules keep it secure:
+
+- **Verify on your server.** Never trust the result in the browser alone; it can be tampered with.
+- **Recreate the query on your server**, as above, rather than accepting it from the request.
+- **Match the domain and scope.** The server's `ZKPassport` instance must use the domain the button verified as, and `verify()` must get the same `scope`.
+- **Use HTTPS** between your frontend and your server.
 
 ## Handle errors
 
@@ -189,7 +194,7 @@ Pass the same `scope`, `uniqueIdentifierType`, `validity` and `devMode` to `veri
 
 - **[Queries](./queries)** — everything you can verify or disclose, and how to recreate the query on your server.
 - **[Dashboard & Policies](./policies)** — manage branding and the exact request from the [ZKPassport Dashboard](https://dashboard.zkpassport.id) and reference it by its policy id instead of building the query in code.
-- **[Examples](../examples)** — age, nationality, residency, personhood, KYC, FaceMatch, and client-server verification.
+- **[Examples](../examples)** — age, nationality and residency checks, personhood, salted identifiers, KYC and FaceMatch.
 
 :::tip
 Prefer a full project to start from? Check out our Next.js boilerplate [here](https://github.com/zkpassport/zkpassport-sdk-example).

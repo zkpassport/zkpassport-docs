@@ -110,7 +110,7 @@ async verify({
 }>
 ```
 
-Verifies the proofs received from the mobile app. You can store the proofs, the original query, and the query result and use this method to verify them later, for example server-side after running the SDK logic client-side (see the [Client-Server example](./examples/client-server)).
+Verifies the proofs received from the mobile app. You can store the proofs, the original query, and the query result and use this method to verify them later, for example on your server after the verify button ran on your frontend (see [Quick Start](./getting-started/quick-start#verify-the-proofs-on-your-server)).
 
 Parameters:
 

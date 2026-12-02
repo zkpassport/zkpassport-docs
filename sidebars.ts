@@ -34,25 +34,18 @@ const sidebars: SidebarsConfig = {
         id: "examples/index",
       },
       items: [
-        "examples/age-verification",
-        "examples/nationality",
-        "examples/residency",
+        "examples/common-checks",
         "examples/personhood",
-        "examples/kyc",
-        {
-          type: "doc",
-          label: "Client-Server",
-          id: "examples/client-server",
-        },
-        {
-          type: "doc",
-          label: "Private FaceMatch",
-          id: "examples/facematch",
-        },
         {
           type: "doc",
           label: "Salted Unique Identifiers",
           id: "examples/salted-identifiers",
+        },
+        "examples/kyc",
+        {
+          type: "doc",
+          label: "Private FaceMatch",
+          id: "examples/facematch",
         },
       ],
     },
