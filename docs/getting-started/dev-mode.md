@@ -37,7 +37,7 @@ To enable dev mode, set `devMode` to `true`. Without it, proofs from mock passpo
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 <VerifyWithZKPassport
   purpose="Your Purpose"
@@ -54,7 +54,7 @@ import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render("#zkpassport", {
   purpose: "Your Purpose",

@@ -21,7 +21,7 @@ The SDK provides some common groups of countries like the European Union, Scheng
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 import { EU_COUNTRIES } from "@zkpassport/sdk";
 
 <VerifyWithZKPassport
@@ -44,7 +44,7 @@ import { EU_COUNTRIES } from "@zkpassport/sdk";
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 import { EU_COUNTRIES } from "@zkpassport/sdk";
 
 VerifyWithZKPassport.render("#zkpassport", {

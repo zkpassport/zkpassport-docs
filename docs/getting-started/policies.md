@@ -27,7 +27,7 @@ Pass your policy id as `policyId` on the button instead of a `query`. The query 
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 export default function VerifyPage() {
   return (
@@ -45,7 +45,7 @@ export default function VerifyPage() {
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render("#zkpassport", {
   policyId: "pol_xyz",

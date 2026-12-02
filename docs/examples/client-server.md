@@ -28,7 +28,7 @@ The server also needs the original query: recreate it there with `createQuery()`
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 import { useState } from "react";
 
 function RegistrationForm() {
@@ -92,7 +92,7 @@ export default RegistrationForm;
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render("#zkpassport", {
   purpose: "Account verification for registration",

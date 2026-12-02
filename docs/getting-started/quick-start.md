@@ -27,7 +27,7 @@ The button takes a `purpose` to show the user and a `query` describing what to v
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 export default function VerifyPage() {
   return (
@@ -56,7 +56,7 @@ In the Next.js App Router, the React entry is marked `"use client"`, so import i
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 // Renders into an existing element, e.g. <div id="zkpassport"></div>
 const handle = VerifyWithZKPassport.render("#zkpassport", {

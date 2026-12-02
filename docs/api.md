@@ -907,7 +907,7 @@ The button uses the domain of the page it runs on, unless you set `service.domai
 ### React — `VerifyWithZKPassport`
 
 ```typescript
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 function VerifyWithZKPassport(
   props: VerifyWithZKPassportOptions & {
@@ -932,7 +932,7 @@ In the Next.js App Router, the React entry is marked `"use client"`, so import i
 ### Vanilla — `VerifyWithZKPassport.render`
 
 ```typescript
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render(target: HTMLElement | string, options: VerifyWithZKPassportOptions): VerifyButtonHandle
 

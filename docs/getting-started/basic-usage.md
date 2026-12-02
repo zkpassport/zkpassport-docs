@@ -76,7 +76,7 @@ The `scope` goes under `service` and is optional. It constrains the result's uni
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 import { EU_COUNTRIES } from "@zkpassport/sdk";
 
 export default function VerifyPage() {
@@ -107,7 +107,7 @@ export default function VerifyPage() {
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 import { EU_COUNTRIES } from "@zkpassport/sdk";
 
 const handle = VerifyWithZKPassport.render("#zkpassport", {
