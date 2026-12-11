@@ -27,7 +27,7 @@ The vanilla entry of the **Verify with ZKPassport** button is now a single objec
 
 The **Verify with ZKPassport** button from `@zkpassport/ui` has a new option shape. The `@zkpassport/ui` QR code card (`ZKPassportQRCode` / `mount`) and the SDK's `request()` are unchanged.
 
-- `query` is now a plain object instead of a query-builder callback — `{ age: { min: 18 } }` rather than `(queryBuilder) => queryBuilder.gte("age", 18).done()`. See [Basic Usage](./getting-started/basic-usage#building-your-query) for the full shape.
+- `query` is now a plain object instead of a query-builder callback — `{ age: { min: 18 } }` rather than `(queryBuilder) => queryBuilder.gte("age", 18).done()`. See [Queries](./getting-started/queries) for the full shape.
 - `name` and `logo` are no longer options. Your app's name and logo come from your [dashboard](https://dashboard.zkpassport.id) project for the domain the button runs on; an unregistered domain shows the domain itself.
 - `scope`, `devMode`, `validity` and `uniqueIdentifierType` moved under `service`, and `uniqueIdentifierType` is now `"salted" | "non-salted" | "none"`. `purpose`, `mode`, `query` and `policyId` stay top-level.
 - Values bound into the proof moved from `.bind()` calls in the query to a `bind` option: `{ account, chainId, data }`.
@@ -79,7 +79,7 @@ SDK 0.17.x requires version **1.4.0 or higher** of the ZKPassport mobile app. Ol
 
 ### Breaking Changes
 
-- `verify()` now requires the original query object. Pass it as `originalQuery` (the `query` returned by `done()`, or captured from the `@zkpassport/ui` `query` callback) in addition to `queryResult`. See the [Client-Server example](./examples/client-server).
+- `verify()` now requires the original query object. Pass it as `originalQuery` (the `query` returned by `done()`, or captured from the `@zkpassport/ui` `query` callback) in addition to `queryResult`. See [Quick Start](./getting-started/quick-start#verify-the-proofs-on-your-server).
 
 ### New Features
 

@@ -95,7 +95,7 @@ You can report issues by submitting a detailed description of the issue and the 
 
 ### How can I integrate ZKPassport into my application?
 
-You can integrate ZKPassport using our SDK. Check out the [Quick Start Guide](/getting-started/quick-start) and [Basic Usage](/getting-started/basic-usage) sections for detailed instructions.
+You can integrate ZKPassport using our SDK. Check out the [Quick Start Guide](/getting-started/quick-start) and [Queries](/getting-started/queries) sections for detailed instructions.
 
 ### Are there any example implementations available?
 

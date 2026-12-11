@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 5
 ---
 
 import Tabs from '@theme/Tabs';
@@ -20,7 +20,7 @@ Even if not fully compliant with KYC, you can use ZKPassport to verify a lot of 
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 <VerifyWithZKPassport
   purpose="Prove your identity"
@@ -47,7 +47,7 @@ import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render("#zkpassport", {
   purpose: "Prove your identity",
@@ -92,8 +92,6 @@ async function handleResult({ proofs, result }) {
     .disclose("fullname")
     .disclose("expiry_date")
     .disclose("document_number")
-    // Disclosing anything also discloses the document type, so ask for it here too
-    .disclose("document_type")
     // sanctions: true on the button is the strict check
     .sanctions("all", "all", { strict: true })
     .facematch("strict")
