@@ -16,6 +16,7 @@ ZKPassport enables privacy-preserving identity verification using passports and 
 - Selective disclosure of identity attributes
 - Support for passports, national IDs, and residence permits
 - A drop-in verify button ([`@zkpassport/ui`](./getting-started/quick-start)) for React and vanilla JS
+- Proof verification on your server, or [onchain](./getting-started/onchain) on EVM chains
 - Optional no-code configuration through the [ZKPassport Dashboard](https://dashboard.zkpassport.id)
 
 ### Sample Use Cases
@@ -25,23 +26,12 @@ ZKPassport enables privacy-preserving identity verification using passports and 
 - Identity attribute disclosure
 - Proof of personhood and KYC
 
-## Two ways to integrate
+## How it works
 
-There are two ways to define what you ask users to prove. Both produce the same verification flow and the same results — they differ only in **where the request is defined**.
+1. **Your frontend** renders the **Verify with ZKPassport** button from [`@zkpassport/ui`](https://www.npmjs.com/package/@zkpassport/ui), with a query describing what to verify — for example `{ age: { min: 18 } }`.
+2. **The user** clicks it, scans the request with the ZKPassport app, and their phone generates zero-knowledge proofs from their ID. Nothing else leaves the phone.
+3. **Your server** receives the proofs and verifies them with [`@zkpassport/sdk`](https://www.npmjs.com/package/@zkpassport/sdk), getting back the result and a unique identifier for the user's ID.
 
-| | **Self-served** | **Dashboard** |
-| --- | --- | --- |
-| **Setup** | None — install the SDK and go | Register your domain at [dashboard.zkpassport.id](https://dashboard.zkpassport.id) |
-| **Query definition** | Built in code: `.gte("age", 18).disclose("nationality")…` | Defined in the dashboard, referenced by id: `.policy("pol_xyz")` |
-| **Branding** (name & logo) | Passed to `request()` in code | Managed in the dashboard |
-| **Changing the request** | Edit and redeploy your code | Edit the policy in the dashboard — no redeploy |
-| **Proof storage** | You handle it yourself | Auditable proof storage in the dashboard |
-| **Best for** | Keeping everything in code; queries that vary at runtime | Centralized config, auditable records, reuse across apps |
+No API key or account is needed to start. Register your domain in the [ZKPassport Dashboard](https://dashboard.zkpassport.id) to show your app's name and logo in the ZKPassport app. You can also save the query there as a [policy](./getting-started/policies), to change it without redeploying and get auditable proof storage.
 
-**Pick self-served** if you want to get started immediately, keep everything in code, or build queries dynamically. Start with [Basic Usage](./getting-started/basic-usage).
-
-**Pick the dashboard** if you'd rather manage branding and the request in one place, get auditable proof storage, and reuse it across apps without redeploying. See [Dashboard & Policies](./getting-started/policies).
-
-You don't have to choose up front — the same component and SDK support both, so you can start self-served and adopt policies later.
-
-Check out the [Quick Start Guide](./getting-started/quick-start) to begin integrating ZKPassport into your application.
+Check out the [Quick Start](./getting-started/quick-start) to add ZKPassport to your app.

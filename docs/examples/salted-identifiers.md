@@ -1,5 +1,5 @@
 ---
-sidebar_position: 9
+sidebar_position: 4
 ---
 
 import Tabs from '@theme/Tabs';
@@ -26,7 +26,7 @@ To request one:
 <TabItem value="react" label="React" default>
 
 ```tsx
-import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
+import { VerifyWithZKPassport } from "@zkpassport/ui/react";
 
 <VerifyWithZKPassport
   purpose="Prove your personhood"
@@ -48,7 +48,7 @@ import { VerifyWithZKPassport } from "@zkpassport/ui/react-button";
 <TabItem value="vanilla" label="Vanilla JS">
 
 ```ts
-import { VerifyWithZKPassport } from "@zkpassport/ui/button";
+import { VerifyWithZKPassport } from "@zkpassport/ui";
 
 VerifyWithZKPassport.render("#zkpassport", {
   purpose: "Prove your personhood",

@@ -26,3 +26,7 @@ Private FaceMatch verifies that the user going through the verification process 
 - The user's photo extracted from the ID may not be retrieved or parsed properly, so the face scan cannot be performed. We are currently working on fixing it for the few IDs going through this issue.
 - (Android only) The device relies on unsupported signature algorithms for the attestation phase. We have not yet received any reports of this happening, but we anticipate it may happen on rare occasions.
 - Other edge cases which we will address as they are reported and identified.
+
+## Audits
+
+ZKPassport has undergone multiple internal audits, but it has not yet had an external audit.
