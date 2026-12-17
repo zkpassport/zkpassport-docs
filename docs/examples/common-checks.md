@@ -99,33 +99,9 @@ The SDK also has a `range` operator, but the button's `min`/`max` always map to 
 
 ## Nationality
 
-### EU citizenship
+### From a list of countries
 
-You learn only that the user is a citizen of an EU country, not which one. The SDK exports common groups of countries: `EU_COUNTRIES`, `EEA_COUNTRIES`, `SCHENGEN_COUNTRIES`, `ASEAN_COUNTRIES`, `MERCOSUR_COUNTRIES` and `SANCTIONED_COUNTRIES`.
-
-```typescript
-import { EU_COUNTRIES } from "@zkpassport/sdk";
-
-const query = { nationality: { included: EU_COUNTRIES } };
-// On your server: .in("nationality", EU_COUNTRIES)
-
-const isEuCitizen = result.nationality?.in?.result;
-```
-
-### Not from a sanctioned country
-
-```typescript
-import { SANCTIONED_COUNTRIES } from "@zkpassport/sdk";
-
-const query = { nationality: { excluded: SANCTIONED_COUNTRIES } };
-// On your server: .out("nationality", SANCTIONED_COUNTRIES)
-
-const isNotFromSanctionedCountry = result.nationality?.out?.result;
-```
-
-### From a custom list of countries
-
-Countries can be names or alpha-3 codes; TypeScript autocompletes the valid values.
+You learn only that the user is a national of one of the countries, not which one. Countries can be names or alpha-3 codes; TypeScript autocompletes the valid values. Keep the list for a group such as the EU in your own code, so you decide when it changes.
 
 ```typescript
 const query = { nationality: { included: ["France", "Germany", "United Kingdom"] } };
@@ -133,6 +109,17 @@ const query = { nationality: { included: ["France", "Germany", "United Kingdom"]
 
 const isFromList = result.nationality?.in?.result;
 ```
+
+### Not from a list of countries
+
+```typescript
+const query = { nationality: { excluded: ["France", "Germany"] } };
+// On your server: .out("nationality", ["France", "Germany"])
+
+const isNotFromList = result.nationality?.out?.result;
+```
+
+To screen users against sanctions lists, use `sanctions: true` rather than a list of countries.
 
 ### Disclose the nationality
 
@@ -165,18 +152,16 @@ const isResidentInFrance =
 With the SDK's query builder you can prove the document type without revealing it — `.eq("document_type", "residence_permit")`. The button's query can only disclose it.
 :::
 
-### Resident in the EU
+### Resident in one of several countries
 
 ```typescript
-import { EU_COUNTRIES } from "@zkpassport/sdk";
-
 const query = {
-  issuing_country: { included: EU_COUNTRIES },
+  issuing_country: { included: ["France", "Germany", "Italy"] },
   document_type: { disclose: true },
 };
-// On your server: .in("issuing_country", EU_COUNTRIES).disclose("document_type")
+// On your server: .in("issuing_country", ["France", "Germany", "Italy"]).disclose("document_type")
 
-const isEUResident =
+const isResident =
   result.issuing_country?.in?.result &&
   result.document_type?.disclose?.result === "residence_permit";
 ```

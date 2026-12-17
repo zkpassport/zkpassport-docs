@@ -852,48 +852,6 @@ The `QueryResultErrors` type provides detailed error information when verificati
 - Expected vs received values for debugging
 - Error messages for signature checks and data integrity
 
-## Constants
-
-The SDK exports several predefined country lists that can be used with the `in` and `out` methods:
-
-### Country Lists
-
-```typescript
-/**
- * List of European Union member countries
- */
-EU_COUNTRIES: string[];
-
-/**
- * List of European Economic Area countries
- */
-EEA_COUNTRIES: string[];
-
-/**
- * List of Schengen Area countries
- */
-SCHENGEN_COUNTRIES: string[];
-
-/**
- * List of Association of Southeast Asian Nations (ASEAN) member countries
- */
-ASEAN_COUNTRIES: string[];
-
-/**
- * List of Southern Common Market (Mercosur) member countries
- */
-MERCOSUR_COUNTRIES: string[];
-
-/**
- * List of countries under international sanctions
- */
-SANCTIONED_COUNTRIES: string[];
-```
-
-:::note
-The expected format for countries are alpha-3 country codes. However, the SDK automatically handles conversion between country names and codes when using the `in` and `out` methods.
-:::
-
 ## @zkpassport/ui (the verify button)
 
 [`@zkpassport/ui`](https://www.npmjs.com/package/@zkpassport/ui) provides the **Verify with ZKPassport** button, built on top of the SDK. Clicking it opens ZKPassport's hosted verification page (`verify.zkpassport.id`) in a popup, which guides the user through the verification with the ZKPassport app and hands the proofs back to your page. Install it alongside the SDK:
