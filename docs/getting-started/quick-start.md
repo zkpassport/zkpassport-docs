@@ -184,11 +184,12 @@ Alongside `purpose` and `query`, the button takes:
   - `validity` — how many seconds ago the proof checking the ID's expiry date may have been generated. Defaults to 7 days.
   - `devMode` — accept mock proofs; see [Dev Mode](./dev-mode).
   - `domain` — the domain to verify as. Defaults to the page's domain; another domain must list the page's origin under its allowed origins in the dashboard.
+  - `allowedVerificationMethods` - how the user's ID may be verified. Defaults to chip based only; see [Attested ID](../examples/attested-id) to also accept IDs read with the phone's camera.
 - **`mode`** — the proof mode: `"fast"` (default), `"compressed"`, or `"compressed-evm"` for [onchain verification](./onchain).
 - **`bind`** — per-user values committed into the proof: `account`, `chainId` and `data`.
 - **`style`** — the button's look: `variant` (`"filled"` or `"outline"`) and `label`.
 
-Pass the same `scope`, `uniqueIdentifierType`, `validity` and `devMode` to `verify()` on your server. See the [API Reference](../api#zkpassportui-the-verify-button) for the exact types.
+Pass the same `scope`, `uniqueIdentifierType`, `validity`, `devMode` and `allowedVerificationMethods` to `verify()` on your server. See the [API Reference](../api#zkpassportui-the-verify-button) for the exact types.
 
 ## Where to go next
 

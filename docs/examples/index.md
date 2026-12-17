@@ -11,3 +11,4 @@ If you are not entirely sure what you can do with the SDK, you can check some of
 - [Salted Unique Identifiers (OPRF)](./salted-identifiers.md) - Get a unique identifier that cannot be linked back to the ID by the issuing entity
 - [KYC](./kyc.md) - Learn how to verify some information that can be useful for KYC
 - [Private FaceMatch](./facematch.md) - Verify the ID holder's face matches the ID photo
+- [Attested ID](./attested-id.md) - Also accept IDs read with the phone's camera

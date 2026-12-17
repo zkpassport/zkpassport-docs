@@ -10,12 +10,17 @@ When integrating ZKPassport into your application, please make sure to take into
 
 ## Supported Identity Documents
 
-ZKPassport does not support all identity documents. Only passports, national IDs, and residence permits that comply with ICAO 9303 standards whose issuing country publish their signing certificates are supported. You can have a look at our coverage map [here](https://registry.zkpassport.id/map) to see the countries and documents that are supported. Note that some countries may have started to issue supported IDs only recently (e.g. Indian passports, EU National IDs).
+ZKPassport does not support all identity documents. It verifies an ID in one of two ways:
+
+- **Chip based** (the default): passports, national IDs and residence permits that comply with ICAO 9303 and whose issuing country publishes its signing certificates, and India's Aadhaar. The issuer signed the data.
+- **Attested ID**: IDs read with the phone's camera, attested by the phone together with a strict face match. Only services that choose to accept them do; see [Attested ID](./examples/attested-id).
+
+You can have a look at our [coverage map](https://registry.zkpassport.id/map) to see the countries and documents that are supported, and how. Note that some countries may have started to issue supported IDs only recently (e.g. Indian passports, EU National IDs).
 
 As such, we recommend either making ZKPassport checks optional or using a fallback mechanism to ensure the user can still access the service if their ID is not supported. The different privacy guarantees between ZKPassport and different solutions should also be stated clearly to the user.
 
 :::info
-The requirements we set for the supported identity documents are not arbitrary. They are based on the minimum cryptographic requirements we need to derive sufficient guarantees for our identity proofs (necessary due to the fully private nature of ZKPassport). This guarantee is provided by the chip of electronic IDs. However, relying on the photo of a passport or ID card within a ZK proof provides close to no guarantee on whether the ID is authentic or not.
+The requirements we set for the supported identity documents are not arbitrary. They are based on the minimum cryptographic requirements we need to derive sufficient guarantees for our identity proofs (necessary due to the fully private nature of ZKPassport). The strongest guarantee is the issuer's signature, provided by the chip of electronic IDs. A photo of a passport or ID card on its own provides close to no guarantee on whether the ID is authentic, which is why an Attested ID also requires the phone's attestation and a strict face match, and why services have to opt in to accept it. Even then, it does not show that the document itself is authentic.
 :::
 
 ## FaceMatch support

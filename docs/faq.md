@@ -32,7 +32,7 @@ However, it's possible to derive the unique identifier from the ID data if you h
 
 ### Which identity documents are supported?
 
-ZKPassport currently supports most passports, national IDs, and residence permits that comply with ICAO 9303 standards, which includes most modern electronic IDs with NFC capabilities.
+ZKPassport currently supports most passports, national IDs, and residence permits that comply with ICAO 9303 standards, which includes most modern electronic IDs with NFC capabilities, as well as India's Aadhaar. Services can also choose to accept IDs read with the phone's camera; see [Attested ID](./examples/attested-id). The [coverage map](https://registry.zkpassport.id/map) shows which IDs are supported in each country.
 
 ### Face Tips and Tricks
 
