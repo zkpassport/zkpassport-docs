@@ -47,6 +47,7 @@ const sidebars: SidebarsConfig = {
           label: "Private FaceMatch",
           id: "examples/facematch",
         },
+        "examples/attested-id",
       ],
     },
     "api",
