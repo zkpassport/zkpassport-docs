@@ -10,9 +10,9 @@ import TabItem from '@theme/TabItem';
 ZKPassport verifies an ID in one of two ways:
 
 - **Chip based** (the default): the data is signed by the issuer. It is read from the chip of a passport, national ID or residence permit that follows ICAO 9303, or from the signed QR code of an Aadhaar. The proof shows that the issuing authority produced the data.
-- **Attested ID**: the ID's printed data page is read with the phone's camera. This covers IDs with no chip, or with a chip whose signing certificates are not available. The ZKPassport app attests the read with the phone's hardware-backed attestation, together with a strict face match of the user against the photo on the ID.
+- **Attested ID**: the ID's data page is read with the phone's camera. This covers IDs with no chip, or with a chip whose signing certificates are not available. On the phone, the app checks the document's known security features, such as holograms and other features that change as the document is tilted, along with its image patterns and print quality. It also checks that the page is a physical document rather than an image on a screen or a photocopy, and that it has not been altered. The phone attests the result, together with a strict face match of the user against the photo on the ID.
 
-An Attested ID is a weaker guarantee than a chip based one. The issuer did not sign the data, so the proof shows that a genuine ZKPassport app on a genuine phone read the document and matched the holder's face to its photo, not that the document itself is authentic. Its [unique identifier](./personhood.md) is derived from the printed data rather than from a signature, so it does not protect against fabricated documents. Accept it only where that trade-off suits your service.
+An Attested ID gives a guarantee similar to a traditional KYC check that matches a photo of an ID document on a server, with one difference: every check happens on the user's phone, and the document never leaves it. What it does not carry is the issuer's signature, so its [unique identifier](./personhood.md) is derived from the printed data rather than from a signature. If your service needs the issuer's signature itself, accept chip based IDs only.
 
 The [coverage map](https://registry.zkpassport.id/map) shows, for each country, which IDs can be verified chip based and which only as an Attested ID.
 
