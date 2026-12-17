@@ -22,6 +22,7 @@ const sidebars: SidebarsConfig = {
         "getting-started/quick-start",
         "getting-started/queries",
         "getting-started/policies",
+        "getting-started/dashboard",
         "getting-started/onchain",
         "getting-started/dev-mode",
       ],
