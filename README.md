@@ -1,41 +1,41 @@
-# Website
+# ZKPassport documentation
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+This site uses [Docusaurus](https://docusaurus.io/).
 
-### Installation
+## Installation
 
-```
-$ yarn
-```
+Use Node.js 20 or newer and npm. Install the dependencies from the committed lockfile.
 
-### Local Development
-
-```
-$ yarn start
+```sh
+npm ci
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+## Local development
 
-### Build
-
-```
-$ yarn build
+```sh
+npm start
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+This starts the development server. Most changes appear in the browser as you edit.
 
-### Deployment
+## Build
 
-Using SSH:
-
-```
-$ USE_SSH=true yarn deploy
+```sh
+npm run build
 ```
 
-Not using SSH:
+The static site is written to the `build` directory.
 
-```
-$ GIT_USER=<Your GitHub username> yarn deploy
+## GitHub Pages deployment
+
+If you maintain a GitHub Pages deployment, first verify the target in `docusaurus.config.ts`. To deploy with SSH, run the following command.
+
+```sh
+USE_SSH=true npm run deploy
 ```
 
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+For HTTPS, substitute your GitHub username for `your-github-username`.
+
+```sh
+GIT_USER=your-github-username npm run deploy
+```
